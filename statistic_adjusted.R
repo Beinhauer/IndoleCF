@@ -89,6 +89,10 @@ pairwise_contrasts <- function(fit, V = vcov(fit), group = "disease",
 # errors. rank-based ANCOVA used for comparisons on non-normal distributed data.
 adj_lm_test <- function(dt, y, group = "disease", rank = FALSE){
   dt <- add_covars(dt)
+  # Exclude samples with undefined outcome (NA, NaN, Inf; e.g. a ratio 0/0)
+  # before ranking, otherwise frank() would rank them as the highest values
+  n_excluded <- sum(!is.finite(dt[[y]]))
+  dt <- dt[is.finite(dt[[y]])]
   dt[[group]] <- droplevels(as.factor(dt[[group]]))
   if (rank){
     dt[["y_rank"]] <- frank(dt[[y]])
@@ -106,7 +110,8 @@ adj_lm_test <- function(dt, y, group = "disease", rank = FALSE){
   global <- data.table(statistic = tab[group, f_col], df1 = tab[group, "Df"],
                        df2 = fit$df.residual, pval = tab[group, "Pr(>F)"],
                        partial_eta2 = anova[term == group, partial_eta2],
-                       n = nrow(dt), levene_p = levene_p,
+                       n = nrow(dt), n_excluded = n_excluded,
+                       levene_p = levene_p,
                        se = ifelse(hc3, "HC3", "classic"),
                        covariates = paste(active_covars(dt), collapse = ", "))
   pairwise <- pairwise_contrasts(fit, V = V, group = group)
@@ -520,6 +525,21 @@ pairwise_res <- merge(pairwise_res, hrgm[, .(`HRGMv2 Cluster`, Species)],
 fwrite(prop_test_res, file = out("IS_species_prev_test.tsv"), sep ="\t")
 fwrite(pairwise_res, file = out("IS_species_pairwise_prev_test.tsv"), sep ="\t")
 
+# Prevalence per species and group for plotting (descriptive, not adjusted)
+# with exact (Clopper-Pearson) 95% confidence interval
+is_prev <- salvager_prev_all[, .(n = .N, n_present = sum(present)),
+                             by = .(cluster, disease)]
+is_prev[, c("prevalence", "ci_low", "ci_high") := {
+  ci <- mapply(function(x, n) binom.test(x, n)$conf.int, n_present, n)
+  list(n_present / n * 100, ci[1, ] * 100, ci[2, ] * 100)
+}]
+taxa <- unique(fread("output/tables/salvager_prevalence.tsv")[
+  , .(cluster, Phylum, Genus, Species)])
+is_prev <- merge(is_prev, taxa, by = "cluster", all.x = TRUE)
+is_prev[, disease := factor(disease, levels = c("Control", "CD", "UC"))]
+setorder(is_prev, cluster, disease)
+fwrite(is_prev, file = "output/tables/salvager_prevalence_ci.tsv", sep = "\t")
+
 ################################################################################
 ##                                                                             #
 ##                        Indole producer analysis                             #
@@ -766,7 +786,8 @@ scfa <- fread("output/tables/scfa_production.tsv")
 #------------------------------------------------------------------------------#
 # 1. Acetate                                                                   #
 
-a_res <- adj_lm_test(scfa[react_name == "Acetate"], "norm_flux")
+# producing samples only (scfa_production.tsv also contains zero fluxes)
+a_res <- adj_lm_test(scfa[react_name == "Acetate" & norm_flux > 0], "norm_flux")
 
 fwrite(a_res$anova, file = out("acetate_test.tsv"), sep = "\t")
 fwrite(a_res$global, file = out("acetate_test_global.tsv"), sep = "\t")
@@ -779,7 +800,7 @@ global_res <- list()
 pair_res <- list()
 
 for (h in unique(scfa[react_name != "Acetate"]$react_name)){
-  sub <- scfa[react_name == h]
+  sub <- scfa[react_name == h & norm_flux > 0]  # producing samples only
   sub$disease <- as.factor(sub$disease)
   if (uniqueN(sub$disease) > 1){
     res <- adj_rank_test(sub, "norm_flux")
