@@ -26,6 +26,7 @@ dir.create("results/ICF_0.01")
 # scenario 3: bwcost trp 400, pFBAcoeff 0.5e-3, -//-
 # scenario 4: bwcost trp 400, pFBAcoeff 1.5e-3, -//-
 # scenario 5: bwcost trp 400, pFBAcoeff 1e-3, cpl_c 500, cpl_c 0.01
+# !change directory name to specific scenario
 
 
 ##### ----------- Simulation with abundance cut-off at 0.005 ------------ ######
@@ -122,18 +123,20 @@ for (i in seq_along(meta$mg.id)) {
                        cpd00029|cpd00141|rxn01964|rxn00474|rxn00473|rxn08751",
                        react)]
   dtsol <- dtsol[abs(flux) > 1e-6]
-  fwrite (dtsol, file = paste0("results/ICF_0.005/raw/", mgx_spl, ".tsv"),
+  # !change directory name to specific scenario
+  fwrite (dtsol, file = paste0("results/ICF_0.005/scen/raw/", mgx_spl, ".tsv"),
           sep = "\t")
 }
 
 # merge into one tsv
-files <- list.files(path = "results/ICF_0.005/raw/", pattern = "\\.tsv",
+# !change directory name to specific scenario
+files <- list.files(path = "results/ICF_0.005/scen/raw/", pattern = "\\.tsv",
                     full.names=TRUE)
 all_data <- rbindlist(lapply(files, fread), fill=TRUE)
 
 # !change directory name to specific scenario
 fwrite (all_data,
-        file = paste0("results/ICF_0.005/all_samples_combined_scen.tsv"),
+        file = paste0("results/ICF_0.005/scen/all_samples_combined.tsv"),
         sep = "\t")
 
 
@@ -230,18 +233,20 @@ for (i in seq_along(meta$mg.id)) {
   dtsol <- dtsol[grepl("bio1|cpd00359|cpd27289|cpd00054|cpd00211|cpd00029|
                        cpd00141|rxn01964|rxn00474|rxn00473|rxn08751", react)]
   dtsol <- dtsol[abs(flux) > 1e-6]
-  fwrite (dtsol, file = paste0("results/ICF_0.01/raw/", mgx_spl, ".tsv"),
+  # !change directory name to specific scenario
+  fwrite (dtsol, file = paste0("results/ICF_0.01/scen/raw/", mgx_spl, ".tsv"),
           sep = "\t")
 }
 
 
 # merge into one tsv
-files <- list.files(path = "results/ICF_0.01/raw/", pattern = "\\.tsv",
+# !change directory name to specific scenario
+files <- list.files(path = "results/ICF_0.01/scen/raw/", pattern = "\\.tsv",
                     full.names=TRUE)
 all_data <- rbindlist(lapply(files, fread), fill=TRUE)
 
 # !change directory name to specific scenario
 fwrite (all_data,
-        file = paste0("results/ICF_0.01/scen/all_samples_combined_scen.tsv"),
+        file = paste0("results/ICF_0.01/scen/all_samples_combined.tsv"),
         sep = "\t")
 
