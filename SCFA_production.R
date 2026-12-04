@@ -1,8 +1,11 @@
+# SCFA ANALYSIS
+# production flux for the short-chain fatty acids acetate, butyrate and propionate
+
 library(data.table)
 library(dunn.test)
 library(dplyr)
 
-dt <- fread("results/ICF_0.01/all_samples_combined_scen0.tsv")
+dt <- fread("results/ICF_0.01/scen0/all_samples_combined.tsv")
 
 meta <- fread("data/meta.tsv")
 
