@@ -1,3 +1,6 @@
+# PHYLA ANALYSIS
+# analysis of the relative abundances of each phylum per sample
+
 library(data.table)
 library(stringr)
 library(dplyr)
