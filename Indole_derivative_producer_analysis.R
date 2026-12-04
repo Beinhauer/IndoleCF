@@ -1,5 +1,5 @@
-# ANALYSIS OF INDOLE PRODUCER ABUNDANCES:
-# Indole producer identified by presence of synthesis pathways (last enzyme of
+# ANALYSIS OF INDOLE DERIVATIVE PRODUCER ABUNDANCES:
+# Indole derivative producer identified by presence of synthesis pathways (last enzyme of
 # pathway)
 # Additional calculation of indole salvager to individual indole derivative
 # producer abundance
