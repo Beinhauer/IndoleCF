@@ -1,3 +1,7 @@
+# FIRMICUTES/BACTEROIDOTA RATIO ANALYSIS
+# individual phyla Firmicutes, Firmicutes_A, Firmicutes_B and
+# Firmicutes C were combined to a overarching Firmicutes phylum
+
 library(data.table)
 library(stringr)
 library(dplyr)
